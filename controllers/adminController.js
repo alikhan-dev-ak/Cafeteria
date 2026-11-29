@@ -1,6 +1,6 @@
 // Admin / staff back-office endpoints: dashboard, catalogue management, deals, slots, users, messages, reviews, reports.
-const fs = require('fs');
-const path = require('path');
+const crypto = require('crypto');
+const { put, del } = require('@vercel/blob');
 const PDFDocument = require('pdfkit');
 const db = require('../config/db');
 const menu = require('../models/menuModel');
@@ -10,7 +10,45 @@ const { ymd, addDays, csvCell, round2 } = require('../utils/helpers');
 const { recalcRating } = require('./socialController');
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'category';
-const removeUpload = (url) => { if (url && url.startsWith('/uploads/')) fs.unlink(path.join(__dirname, '..', 'public', url), () => {}); };
+
+const uploadImage = async (file) => {
+  if (!file) return null;
+
+  const extensions = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp'
+  };
+
+  const extension = extensions[file.mimetype];
+
+  if (!extension) {
+    throw new AppError('Only JPG, PNG or WebP images are allowed', 400);
+  }
+
+  const blob = await put(
+    `menu/${crypto.randomBytes(16).toString('hex')}${extension}`,
+    file.buffer,
+    {
+      access: 'public',
+      addRandomSuffix: true,
+      contentType: file.mimetype
+    }
+  );
+
+  return blob.url;
+};
+
+const removeUpload = async (url) => {
+  if (!url || !url.includes('.blob.vercel-storage.com/')) return;
+
+  try {
+    await del(url);
+  } catch (error) {
+    console.error('Unable to delete old Blob image:', error.message);
+  }
+};
+
 const id = (req) => Number(req.params.id) || 0;
 
 // ------------------------------------------------------------------ dashboard
@@ -44,25 +82,48 @@ exports.menuList = asyncHandler(async (req, res) => res.json({ items: await db.q
 
 const itemFields = (v) => [v.category_id, v.name, v.description || null, v.ingredients || null, v.price, v.emoji || '🍽️', v.is_veg, v.is_available, v.is_featured, v.prep_minutes, v.calories ?? null];
 
+
 exports.menuCreate = asyncHandler(async (req, res) => {
   const v = req.valid;
-  const image = req.file ? `/uploads/${req.file.filename}` : null;
+  const image = await uploadImage(req.file);
+
   const r = await db.query(
     `INSERT INTO menu_items (category_id, name, description, ingredients, price, emoji, is_veg, is_available, is_featured, prep_minutes, calories, image_url)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, [...itemFields(v), image]);
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    [...itemFields(v), image]
+  );
+
   res.status(201).json({ item: await menu.byId(r.insertId) });
 });
 
+
+
 exports.menuUpdate = asyncHandler(async (req, res) => {
-  const old = await db.one('SELECT image_url FROM menu_items WHERE id = ?', [id(req)]);
+  const old = await db.one(
+    'SELECT image_url FROM menu_items WHERE id = ?',
+    [id(req)]
+  );
+
   if (!old) throw new AppError('Item not found', 404);
+
   const v = req.valid;
   let image = old.image_url;
-  if (req.file) image = `/uploads/${req.file.filename}`; else if (req.body.remove_image === '1') image = null;
+
+  if (req.file) {
+    image = await uploadImage(req.file);
+  } else if (req.body.remove_image === '1') {
+    image = null;
+  }
+
   await db.query(
     `UPDATE menu_items SET category_id=?, name=?, description=?, ingredients=?, price=?, emoji=?, is_veg=?, is_available=?, is_featured=?, prep_minutes=?, calories=?, image_url=? WHERE id=?`,
-    [...itemFields(v), image, id(req)]);
-  if (image !== old.image_url) removeUpload(old.image_url);
+    [...itemFields(v), image, id(req)]
+  );
+
+  if (image !== old.image_url) {
+    await removeUpload(old.image_url);
+  }
+
   res.json({ item: await menu.byId(id(req)) });
 });
 
@@ -72,13 +133,25 @@ exports.menuStock = asyncHandler(async (req, res) => {
   res.json({ ok: true });
 });
 
+
 exports.menuDelete = asyncHandler(async (req, res) => {
-  const old = await db.one('SELECT image_url FROM menu_items WHERE id = ?', [id(req)]);
+  const old = await db.one(
+    'SELECT image_url FROM menu_items WHERE id = ?',
+    [id(req)]
+  );
+
   if (!old) throw new AppError('Item not found', 404);
-  await db.query('DELETE FROM menu_items WHERE id = ?', [id(req)]); // past orders keep the item name/price
-  removeUpload(old.image_url);
+
+  await db.query(
+    'DELETE FROM menu_items WHERE id = ?',
+    [id(req)]
+  );
+
+  await removeUpload(old.image_url);
+
   res.json({ ok: true });
 });
+
 
 // ------------------------------------------------------------------ categories
 exports.categoryList = asyncHandler(async (req, res) => res.json({
