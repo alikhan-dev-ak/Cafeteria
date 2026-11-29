@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin panel | Kettle &amp; Crumb Cafeteria</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<script src="/js/theme-init.js"></script>
+</head>
+<body data-auth="required">
+<div class="adm">
+  <aside class="adm-side" id="adm-side">
+    <a href="/admin/" class="brand">☕ Kettle <b>&amp;</b> Crumb</a>
+    <nav id="adm-nav" aria-label="Admin sections"></nav>
+    <div class="adm-foot"><a href="/" class="btn btn-ghost btn-sm btn-block">← View website</a><button class="btn btn-ghost btn-sm btn-block" id="adm-theme" style="margin-top:.5rem">🌓 Dark / light</button><button class="btn btn-ghost btn-sm btn-block" id="adm-logout" style="margin-top:.5rem">Sign out</button></div>
+  </aside>
+  <div class="adm-main">
+    <header class="adm-top"><button class="icon-btn adm-burger" id="adm-burger" aria-label="Menu">☰</button><h1 id="adm-title">Dashboard</h1><span class="muted" id="adm-user"></span></header>
+    <main id="adm-view" class="adm-view"></main>
+  </div>
+</div>
+<div id="toast-root" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/app.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

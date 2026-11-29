@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Kettle &amp; Crumb Cafeteria</title>
+<meta name="description" content="Send us a message or find our opening hours.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme-init.js"></script>
+</head>
+<body >
+<div id="site-header"></div>
+<main id="main" class="page">
+<section class="page-banner"><div class="container"><h1>Get in touch</h1><p>Questions, feedback or catering enquiries – we read every message.</p></div></section>
+<section class="section" style="padding-top:2rem"><div class="container two-col">
+  <div class="card"><h2 style="font-size:1.5rem">Send us a message</h2><div id="alert"></div>
+    <form id="contact-form" novalidate>
+      <div class="form-row"><div class="field"><label for="c-name">Name</label><input id="c-name" name="name" required><div class="field-error"></div></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" required><div class="field-error"></div></div></div>
+      <div class="field"><label for="c-subject">Subject</label><input id="c-subject" name="subject" required><div class="field-error"></div></div>
+      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" required></textarea><div class="field-error"></div></div>
+      <button class="btn btn-primary" type="submit">Send message</button></form></div>
+  <div><h2 style="font-size:1.5rem">Get in touch</h2>
+    <ul class="info-list"><li><span class="e">🕗</span><div><b>Opening hours</b><br>Mon – Sat: 8:00 AM – 8:00 PM<br>Sunday: 9:00 AM – 5:00 PM</div></li>
+    <li><span class="e">📞</span><div><b>Phone</b><br>(555) 010-2030</div></li>
+    <li><span class="e">✉️</span><div><b>Email</b><br><a href="mailto:alikhangb22@gmail.com">alikhangb22@gmail.com</a></div></li></ul></div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<div id="toast-root" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/contact.js"></script>
+
+</body>
+</html>

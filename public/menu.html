@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu | Kettle &amp; Crumb Cafeteria</title>
+<meta name="description" content="Browse breakfast, lunch, snacks, drinks and desserts.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme-init.js"></script>
+</head>
+<body >
+<div id="site-header"></div>
+<main id="main" class="page">
+<section class="page-banner"><div class="container"><h1>Our menu</h1><p>Freshly made every day. Filter by diet, price and rating.</p></div></section>
+<section class="section" style="padding-top:1.5rem"><div class="container">
+  <div class="tabs" id="cat-tabs" role="tablist" aria-label="Categories"></div>
+  <div class="filters">
+    <div class="field wide"><label for="f-q">Search</label><input id="f-q" type="search" placeholder="Search dishes, e.g. paneer, mocha…"></div>
+    <div class="field"><label>Diet</label><div class="seg" id="f-veg"><button data-v="" class="active">All</button><button data-v="veg">Veg</button><button data-v="nonveg">Non-veg</button></div></div>
+    <div class="field"><label for="f-price">Max price: <b id="f-price-v">Any</b></label><input id="f-price" type="range" min="100" max="2000" step="50" value="2000"></div>
+    <div class="field"><label for="f-rating">Rating</label><select id="f-rating"><option value="">Any rating</option><option value="3">3★ &amp; up</option><option value="4">4★ &amp; up</option><option value="4.5">4.5★ &amp; up</option></select></div>
+  </div>
+  <div class="row spread" style="margin-bottom:1rem"><span class="muted" id="count"></span>
+    <div class="row"><label for="f-sort" class="muted">Sort</label><select id="f-sort" style="width:auto"><option value="">Recommended</option><option value="popular">Most popular</option><option value="rating">Top rated</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="newest">Newest</option></select>
+    <button class="btn btn-ghost btn-sm" id="f-reset">Reset filters</button></div></div>
+  <div class="grid-cards" id="grid"></div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<div id="toast-root" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/menu.js"></script>
+
+</body>
+</html>

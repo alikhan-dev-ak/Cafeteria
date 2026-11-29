@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order ahead, skip the queue | Kettle &amp; Crumb Cafeteria</title>
+<meta name="description" content="Pre-order your cafeteria meal, pick a pickup slot and collect it with a QR code.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme-init.js"></script>
+</head>
+<body >
+<div id="site-header"></div>
+<main id="main" class="page">
+
+<section class="hero"><div class="container">
+  <div>
+    <h1 class="hero-title" data-split>Skip the queue. Your lunch is already waiting.</h1>
+    <p class="lead">Pick your food, choose a pickup slot and show a QR code at the counter. Fresh coffee and hot meals, without the line.</p>
+    <div class="row"><a class="btn btn-primary btn-lg" href="/menu.html">Order now</a><a class="btn btn-outline btn-lg" href="/combo.html">Build a combo</a></div>
+    <div class="hero-stats">
+      <div><b data-counter="0" id="st-orders">0</b><span>orders served</span></div>
+      <div><b data-counter="0" id="st-items">0</b><span>dishes on the menu</span></div>
+      <div><b data-counter="0" data-decimals="1" id="st-rating">0</b><span>average rating</span></div>
+    </div>
+  </div>
+  <div class="ticket" aria-hidden="true">
+    <div class="t-top"><span>Pickup ticket</span><span>1:15 – 1:30 PM</span></div>
+    <div class="t-num">#27</div>
+    <div style="color:#7B6A5D">Ready in about 6 min</div>
+    <div class="t-bar"><i></i><i></i><i></i></div>
+    <div class="t-lbl"><span>Placed</span><span>Preparing</span><span>Ready</span></div>
+    <div class="t-foot"><div class="t-qr"></div><div>Show this code at the counter.<br><b>No waiting in line.</b></div></div>
+  </div>
+</div></section>
+<section class="section"><div class="container">
+  <div class="section-head"><div><h2>Today's deals</h2><p>Limited-time prices, applied automatically at checkout.</p></div><a class="btn btn-ghost btn-sm" href="/menu.html">See the full menu</a></div>
+  <div class="grid-cards" id="deals" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"></div>
+</div></section>
+<section class="section alt"><div class="container">
+  <div class="section-head"><div><h2>Customer favourites</h2><p>The dishes people keep coming back for.</p></div><a class="btn btn-ghost btn-sm" href="/menu.html">Browse everything</a></div>
+  <div class="grid-cards" id="featured"></div>
+</div></section>
+<section class="section"><div class="container">
+  <div class="section-head"><div><h2>How ordering works</h2><p>From craving to counter in three steps.</p></div></div>
+  <div class="features">
+    <div class="feature" data-aos="fade-up"><div class="ico">🕐</div><h3>1. Pick a pickup slot</h3><p>Choose a 15-minute window. Every slot has limited capacity, so the kitchen is never overloaded.</p></div>
+    <div class="feature" data-aos="fade-up" data-aos-delay="100"><div class="ico">📱</div><h3>2. Track it live</h3><p>Watch your order go from placed to preparing to ready, with a queue number and waiting time. We alert you when it's done.</p></div>
+    <div class="feature" data-aos="fade-up" data-aos-delay="200"><div class="ico">🔳</div><h3>3. Scan and go</h3><p>Show your personal QR code at the counter. Staff scan it and hand over your order in seconds.</p></div>
+  </div>
+</div></section>
+<section class="section alt"><div class="container two-col">
+  <div data-aos="fade-right"><h2>Fresh deals, every day</h2><p class="muted">Check today's special prices on coffee, lunch plates and desserts. Discounts are applied automatically when you add the item to your cart.</p>
+    <div class="row"><a class="btn btn-primary" href="/menu.html">See the menu</a><a class="btn btn-ghost" href="/login.html?tab=register">Create a free account</a></div></div>
+  <div data-aos="fade-left"><h2>Hungry for variety?</h2><p class="muted">Build your own meal: pick a main, a snack, a drink and a dessert. Combine three or more categories and the combo discount is applied automatically.</p>
+    <a class="btn btn-outline" href="/combo.html">Build my combo</a></div>
+</div></section>
+<section class="section"><div class="container">
+  <div class="section-head"><div><h2>What our customers say</h2></div></div>
+  <div class="features" id="reviews"></div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<div id="toast-root" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/home.js"></script>
+
+</body>
+</html>

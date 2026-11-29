@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dish details | Kettle &amp; Crumb Cafeteria</title>
+<meta name="description" content="Details, ingredients and reviews.">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme-init.js"></script>
+</head>
+<body >
+<div id="site-header"></div>
+<main id="main" class="page">
+
+<section class="section"><div class="container">
+  <p><a class="muted" href="/menu.html">← Back to menu</a></p>
+  <div id="detail"><div class="detail"><div class="skeleton" style="aspect-ratio:1"></div><div class="stack"><div class="skeleton" style="height:36px;width:70%"></div><div class="skeleton" style="height:90px"></div><div class="skeleton" style="height:46px;width:50%"></div></div></div></div>
+  <div class="two-col" style="margin-top:3rem"><div><h2>Reviews</h2><div id="reviews"></div></div><div id="review-form-wrap"></div></div>
+  <div id="related-wrap" class="hidden" style="margin-top:3rem"><h2>You might also like</h2><div class="grid-cards" id="related"></div></div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<div id="toast-root" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/item.js"></script>
+
+</body>
+</html>
