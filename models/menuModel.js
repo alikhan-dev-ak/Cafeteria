@@ -2,11 +2,25 @@
 const db = require('../config/db');
 const { placeholders, like, str } = require('../utils/helpers');
 
-const DEAL_JOIN = `LEFT JOIN deals d ON d.id = (
-  SELECT d2.id FROM deals d2
-  WHERE d2.menu_item_id = m.id AND d2.is_active = 1 AND CURDATE() BETWEEN d2.start_date AND d2.end_date
-  ORDER BY d2.discount_percent DESC, d2.id DESC LIMIT 1)`;
-
+const DEAL_JOIN = `LEFT JOIN (
+  SELECT ranked_deals.*
+  FROM (
+    SELECT
+      d2.id,
+      d2.menu_item_id,
+      d2.discount_percent,
+      d2.title,
+      ROW_NUMBER() OVER (
+        PARTITION BY d2.menu_item_id
+        ORDER BY d2.discount_percent DESC, d2.id DESC
+      ) AS rn
+    FROM deals d2
+    WHERE d2.is_active = 1
+      AND CURDATE() BETWEEN d2.start_date AND d2.end_date
+  ) ranked_deals
+  WHERE ranked_deals.rn = 1
+) d ON d.menu_item_id = m.id`;
+ 
 const ITEM_SELECT = `SELECT m.*, c.name AS category_name, c.slug AS category_slug, c.emoji AS category_emoji,
   d.discount_percent AS deal_percent, d.title AS deal_title,
   ROUND(m.price * (1 - COALESCE(d.discount_percent, 0) / 100), 0) AS final_price
