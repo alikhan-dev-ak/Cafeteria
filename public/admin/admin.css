@@ -32,3 +32,22 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
 .actions{display:flex;gap:.4rem;flex-wrap:wrap}
 .scan-box{max-width:520px}.scan-box video{width:100%;border-radius:12px;background:#000;margin-top:.8rem}
 @media(max-width:900px){.adm{grid-template-columns:1fr}.adm-side{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:80;transform:translateX(-100%);transition:transform .25s}.adm-side.open{transform:none}.adm-burger{display:inline-grid}.charts{grid-template-columns:1fr}.adm-view{padding:1rem}}
+
+
+/* =====================================================================
+   MOBILE / RESPONSIVE FIXES  (keep this block at the very end of the file)
+   ===================================================================== */
+.adm-main,.adm-view{min-width:0}          /* lets wide tables scroll inside their box instead of widening the page */
+@media(max-width:900px){.adm{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .adm-top{padding:.7rem 1rem;gap:.7rem}
+  .adm-top h1{font-size:1.2rem}
+  .adm-top .muted{font-size:.74rem;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .adm-view{padding:.8rem}
+  .kpis{grid-template-columns:1fr 1fr;gap:.7rem}
+  .kitchen{grid-template-columns:1fr}
+  .toolbar input,.toolbar select{flex:1 1 140px;min-width:0}
+  .tbl{font-size:.8rem}.tbl th,.tbl td{padding:.5rem .55rem}
+  .adm-side{width:min(82vw,280px)}
+  .chart-box{padding:.8rem}
+}

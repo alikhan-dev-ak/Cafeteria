@@ -286,3 +286,57 @@ input[type=range]{padding:0;accent-color:var(--primary)}
 .site-footer .brand{color:#FFF6E8;margin-bottom:.6rem}.site-footer .copy{border-top:1px solid #4a372a;margin-top:2rem;padding-top:1rem;font-size:.82rem;color:#A9967F}
 @media(max-width:820px){.site-footer .cols{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+
+
+
+/* =====================================================================
+   MOBILE / RESPONSIVE FIXES  (keep this block at the very end of the file)
+   ===================================================================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip}                              /* safety net: page can never scroll sideways */
+img,video,canvas,svg,iframe{max-width:100%}
+.nav>*,.site-footer .cols>*,.grid-cards>*{min-width:0}
+.site-footer a,.site-footer p{overflow-wrap:anywhere}
+.seg button{white-space:nowrap}
+
+@media(max-width:820px){
+  .site-footer .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .site-footer .cols>:first-child{grid-column:1/-1}
+}
+
+/* phones & small tablets */
+@media(max-width:600px){
+  .container{width:calc(100% - 2rem)}
+  .section{padding:2rem 0}
+  .nav{gap:.4rem;height:60px}
+  .nav-links{top:60px}
+  .nav-actions{gap:.35rem}
+  .brand{font-size:1rem;gap:.3rem}
+  .icon-btn,.avatar{width:36px;height:36px;font-size:1rem}
+  .nav-actions .btn-sm{padding:.4rem .75rem;font-size:.78rem;white-space:nowrap}
+  /* dropdowns (notifications, account) open as a full-width panel under the header */
+  .site-header .dropdown{position:static}
+  .site-header .dropdown-menu{position:absolute;left:.75rem;right:.75rem;top:calc(100% + 6px);width:auto;min-width:0}
+  .notif-list{width:auto;max-width:none;max-height:60vh}
+  .hero{padding:2.2rem 0 2.6rem}
+  .hero .container{gap:1.8rem}
+  .hero p.lead{font-size:1rem}
+  .hero-stats{gap:1.2rem 1.6rem;margin-top:1.4rem}
+  .hero .row .btn{flex:1 1 140px;text-align:center}
+  .page-banner{padding:1.5rem 0}
+  .filters{grid-template-columns:1fr}
+  .seg{display:flex;width:100%}.seg button{flex:1;padding:.55rem .4rem}
+  .site-footer{padding:2rem 0 1.2rem}
+  .site-footer .cols{grid-template-columns:1fr;gap:1.4rem}
+  .modal{padding:1.2rem}
+  .toast{font-size:.85rem}
+  input,select,textarea{font-size:16px}              /* stops iPhone zooming in when a field is tapped */
+}
+
+/* very small phones (≤ 380px, e.g. 360px Androids) */
+@media(max-width:380px){
+  .container{width:calc(100% - 1.5rem)}
+  .brand{font-size:.85rem}
+  .icon-btn,.avatar{width:34px;height:34px}
+  .nav-actions{gap:.25rem}
+}
