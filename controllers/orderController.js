@@ -3,15 +3,18 @@ const QRCode = require('qrcode');
 const { AppError, asyncHandler } = require('../middleware/errors');
 const orders = require('../services/orders');
 const pricing = require('../services/pricing');
-const slots = require('../services/slots');
+const db = require('../config/db');
+const config = require('../config/config');
 const orderModel = require('../models/orderModel');
 const menu = require('../models/menuModel');
-const { ymd } = require('../utils/helpers');
 
-exports.slots = asyncHandler(async (req, res) => {
-  const date = req.query.date || ymd();
-  res.json({ date, slots: await slots.listSlots(date) });
+// The dining tables a customer can choose from.
+exports.tables = asyncHandler(async (req, res) => {
+  res.json({ tables: await db.query('SELECT id, table_number, label FROM cafe_tables WHERE is_active = 1 ORDER BY table_number') });
 });
+
+// The cafeteria's JazzCash / Easypaisa / bank details (from .env) that customers pay into.
+exports.paymentInfo = (req, res) => res.json(config.payment);
 
 // Live price breakdown for the cart.
 exports.quote = asyncHandler(async (req, res) => {

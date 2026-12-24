@@ -4,6 +4,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Pakistani Rupees – whole rupees with thousands separators, e.g. Rs 1,250
+// Readable payment text, e.g. "Card · JazzCash"
+const PAY_NAME = { cash: 'Cash', card: 'Card', jazzcash: 'JazzCash', easypaisa: 'Easypaisa', bank_transfer: 'Bank Transfer' };
+const payText = (o) => (o.payment_method === 'card' ? `Card · ${PAY_NAME[o.payment_channel] || ''}` : PAY_NAME[o.payment_method] || o.payment_method);
 const money = (n) => 'Rs ' + Math.round(Number(n || 0)).toLocaleString('en-PK');
 const debounce = (fn, ms = 300) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -192,10 +195,10 @@ const Realtime = {
   },
 };
 Realtime.on('order:update', (d) => {
-  const label = { preparing: 'is being prepared 👩‍🍳', ready: 'is READY for pickup! 🎉', completed: 'was collected', cancelled: 'was cancelled', pending: 'was placed' }[d.status];
+  const label = { preparing: 'is being prepared 👩‍🍳', ready: 'is READY – coming to your table! 🎉', completed: 'was served', cancelled: 'was cancelled', pending: 'was placed' }[d.status];
   if (!label) return;
   toast(`Order #${d.queue_number} ${label}`, d.status === 'cancelled' ? 'error' : 'success', 6000);
-  if (d.status === 'ready') { chime(); browserNotify('Your order is ready! 🎉', `Order #${d.queue_number} is waiting at the pickup counter.`); }
+  if (d.status === 'ready') { chime(); browserNotify('Your order is ready! 🎉', `Order #${d.queue_number} is ready – we are bringing it to your table.`); }
 });
 
 /* ---- Header / footer ---- */
@@ -216,14 +219,14 @@ function renderChrome() {
       ${u ? `<div class="dropdown" id="bell-dd"><button class="icon-btn" id="bell" aria-label="Notifications">🔔<span class="bell-count hidden">0</span></button><div class="dropdown-menu notif-list" id="notif-list"></div></div>` : ''}
       <a href="/cart.html" class="icon-btn cart-link" aria-label="Cart">🛒<span class="cart-count hidden">0</span></a>
       ${u ? `<div class="dropdown" id="user-dd"><button class="avatar" id="avatar" aria-label="Account menu">${esc(initials)}</button>
-        <div class="dropdown-menu"><div style="padding:.5rem .8rem"><b>${esc(u.name)}</b><br><small class="muted">${money(u.wallet_balance)} wallet</small></div>
+        <div class="dropdown-menu"><div style="padding:.5rem .8rem"><b>${esc(u.name)}</b><br><small class="muted">${esc(u.email)}</small></div>
           <a href="/profile.html">My profile</a><a href="/profile.html#orders">My orders</a><a href="/track.html">Track order</a>
           ${Auth.isStaff() ? '<a href="/admin/">Admin panel</a>' : ''}<button id="logout">Sign out</button></div></div>`
       : '<a href="/login.html" class="btn btn-primary btn-sm">Sign in</a>'}
     </div></div></header>`;
   const footer = $('#site-footer');
   if (footer) footer.outerHTML = `<footer class="site-footer" id="site-footer"><div class="container"><div class="cols">
-    <div><div class="brand">☕ Kettle <b>&amp;</b> Crumb</div><p>Order ahead, pick a time slot and skip the queue. Fresh food, good coffee, zero waiting.</p></div>
+    <div><div class="brand">☕ Kettle <b>&amp;</b> Crumb</div><p>Order ahead, pick your table and skip the queue. Fresh food, good coffee, zero waiting.</p></div>
     <div><h4>Explore</h4><a href="/menu.html">Menu</a><a href="/combo.html">Build a combo</a><a href="/track.html">Track order</a></div>
     <div><h4>Help</h4><a href="/about.html">About us</a><a href="/faq.html">FAQ</a><a href="/contact.html">Contact</a><a href="/login.html">Account</a></div>
     <div><h4>Opening hours</h4><p>Mon – Sat: 8:00 AM – 8:00 PM<br>Sunday: 9:00 AM – 5:00 PM</p><p><a href="mailto:alikhangb22@gmail.com">alikhangb22@gmail.com</a></p></div>
@@ -298,5 +301,5 @@ document.addEventListener('click', (e) => {
 document.addEventListener('DOMContentLoaded', () => {
   renderChrome(); pageTransitions(); splitTitle(); initReveal(); initCounters();
   Realtime.connect();
-  Auth.refresh().then(() => { const u = Auth.user(); const dd = $('#user-dd small'); if (u && dd) dd.textContent = `${money(u.wallet_balance)} wallet`; });
+  Auth.refresh();
 });

@@ -1,54 +1,15 @@
-// Admin / staff back-office endpoints: dashboard, catalogue management, deals, slots, users, messages, reviews, reports.
-const crypto = require('crypto');
-const { put, del } = require('@vercel/blob');
+// Admin / staff back-office endpoints: dashboard, catalogue management, deals, users, messages, reviews, reports.
+const fs = require('fs');
+const path = require('path');
 const PDFDocument = require('pdfkit');
 const db = require('../config/db');
 const menu = require('../models/menuModel');
-const slots = require('../services/slots');
 const { AppError, asyncHandler } = require('../middleware/errors');
 const { ymd, addDays, csvCell, round2 } = require('../utils/helpers');
 const { recalcRating } = require('./socialController');
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'category';
-
-const uploadImage = async (file) => {
-  if (!file) return null;
-
-  const extensions = {
-    'image/jpeg': '.jpg',
-    'image/png': '.png',
-    'image/webp': '.webp'
-  };
-
-  const extension = extensions[file.mimetype];
-
-  if (!extension) {
-    throw new AppError('Only JPG, PNG or WebP images are allowed', 400);
-  }
-
-  const blob = await put(
-    `menu/${crypto.randomBytes(16).toString('hex')}${extension}`,
-    file.buffer,
-    {
-      access: 'public',
-      addRandomSuffix: true,
-      contentType: file.mimetype
-    }
-  );
-
-  return blob.url;
-};
-
-const removeUpload = async (url) => {
-  if (!url || !url.includes('.blob.vercel-storage.com/')) return;
-
-  try {
-    await del(url);
-  } catch (error) {
-    console.error('Unable to delete old Blob image:', error.message);
-  }
-};
-
+const removeUpload = (url) => { if (url && url.startsWith('/uploads/')) fs.unlink(path.join(__dirname, '..', 'public', url), () => {}); };
 const id = (req) => Number(req.params.id) || 0;
 
 // ------------------------------------------------------------------ dashboard
@@ -71,7 +32,7 @@ exports.stats = asyncHandler(async (req, res) => {
     `SELECT oi.name, SUM(oi.quantity) AS qty, ROUND(SUM(oi.line_total),2) AS revenue FROM order_items oi JOIN orders o ON o.id = oi.order_id
      WHERE o.status <> 'cancelled' GROUP BY oi.name ORDER BY qty DESC LIMIT 8`);
   const peakRaw = await db.query(
-    `SELECT HOUR(ts.start_time) AS h, COUNT(*) AS n FROM orders o JOIN time_slots ts ON ts.id = o.slot_id WHERE o.status <> 'cancelled' GROUP BY HOUR(ts.start_time)`);
+    `SELECT HOUR(o.created_at) AS h, COUNT(*) AS n FROM orders o WHERE o.status <> 'cancelled' GROUP BY HOUR(o.created_at)`);
   const peak = Array.from({ length: 13 }, (_, i) => ({ hour: i + 8, orders: (peakRaw.find((r) => r.h === i + 8) || { n: 0 }).n }));
   const status = await db.query('SELECT status, COUNT(*) AS n FROM orders GROUP BY status');
   res.json({ kpi, daily, top, peak, status });
@@ -82,48 +43,25 @@ exports.menuList = asyncHandler(async (req, res) => res.json({ items: await db.q
 
 const itemFields = (v) => [v.category_id, v.name, v.description || null, v.ingredients || null, v.price, v.emoji || '🍽️', v.is_veg, v.is_available, v.is_featured, v.prep_minutes, v.calories ?? null];
 
-
 exports.menuCreate = asyncHandler(async (req, res) => {
   const v = req.valid;
-  const image = await uploadImage(req.file);
-
+  const image = req.file ? `/uploads/${req.file.filename}` : null;
   const r = await db.query(
     `INSERT INTO menu_items (category_id, name, description, ingredients, price, emoji, is_veg, is_available, is_featured, prep_minutes, calories, image_url)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-    [...itemFields(v), image]
-  );
-
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, [...itemFields(v), image]);
   res.status(201).json({ item: await menu.byId(r.insertId) });
 });
 
-
-
 exports.menuUpdate = asyncHandler(async (req, res) => {
-  const old = await db.one(
-    'SELECT image_url FROM menu_items WHERE id = ?',
-    [id(req)]
-  );
-
+  const old = await db.one('SELECT image_url FROM menu_items WHERE id = ?', [id(req)]);
   if (!old) throw new AppError('Item not found', 404);
-
   const v = req.valid;
   let image = old.image_url;
-
-  if (req.file) {
-    image = await uploadImage(req.file);
-  } else if (req.body.remove_image === '1') {
-    image = null;
-  }
-
+  if (req.file) image = `/uploads/${req.file.filename}`; else if (req.body.remove_image === '1') image = null;
   await db.query(
     `UPDATE menu_items SET category_id=?, name=?, description=?, ingredients=?, price=?, emoji=?, is_veg=?, is_available=?, is_featured=?, prep_minutes=?, calories=?, image_url=? WHERE id=?`,
-    [...itemFields(v), image, id(req)]
-  );
-
-  if (image !== old.image_url) {
-    await removeUpload(old.image_url);
-  }
-
+    [...itemFields(v), image, id(req)]);
+  if (image !== old.image_url) removeUpload(old.image_url);
   res.json({ item: await menu.byId(id(req)) });
 });
 
@@ -133,25 +71,13 @@ exports.menuStock = asyncHandler(async (req, res) => {
   res.json({ ok: true });
 });
 
-
 exports.menuDelete = asyncHandler(async (req, res) => {
-  const old = await db.one(
-    'SELECT image_url FROM menu_items WHERE id = ?',
-    [id(req)]
-  );
-
+  const old = await db.one('SELECT image_url FROM menu_items WHERE id = ?', [id(req)]);
   if (!old) throw new AppError('Item not found', 404);
-
-  await db.query(
-    'DELETE FROM menu_items WHERE id = ?',
-    [id(req)]
-  );
-
-  await removeUpload(old.image_url);
-
+  await db.query('DELETE FROM menu_items WHERE id = ?', [id(req)]); // past orders keep the item name/price
+  removeUpload(old.image_url);
   res.json({ ok: true });
 });
-
 
 // ------------------------------------------------------------------ categories
 exports.categoryList = asyncHandler(async (req, res) => res.json({
@@ -194,25 +120,11 @@ exports.dealSave = asyncHandler(async (req, res) => {
 });
 exports.dealDelete = asyncHandler(async (req, res) => { await db.query('DELETE FROM deals WHERE id = ?', [id(req)]); res.json({ ok: true }); });
 
-// ------------------------------------------------------------------ time slots
-exports.slotList = asyncHandler(async (req, res) => { const date = req.query.date || ymd(); res.json({ date, slots: await slots.listSlots(date) }); });
-exports.slotUpdate = asyncHandler(async (req, res) => {
-  const r = await db.query('UPDATE time_slots SET capacity = ? WHERE id = ? AND booked <= ?', [req.valid.capacity, id(req), req.valid.capacity]);
-  if (!r.affectedRows) throw new AppError('Capacity cannot be lower than the orders already booked in that slot', 409);
-  res.json({ ok: true });
-});
-exports.slotBulk = asyncHandler(async (req, res) => {
-  slots.assertDateAllowed(req.valid.date);
-  await slots.ensureSlots(req.valid.date);
-  const r = await db.query('UPDATE time_slots SET capacity = ? WHERE slot_date = ? AND booked <= ?', [req.valid.capacity, req.valid.date, req.valid.capacity]);
-  res.json({ updated: r.affectedRows });
-});
-
 // ------------------------------------------------------------------ users
 exports.userList = asyncHandler(async (req, res) => {
   const q = String(req.query.q || '').trim();
   const rows = await db.query(
-    `SELECT u.id, u.name, u.email, u.phone, u.role, u.is_active, u.wallet_balance, u.created_at,
+    `SELECT u.id, u.name, u.email, u.phone, u.role, u.is_active, u.created_at,
             (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS order_count
      FROM users u WHERE (? = '' OR u.name LIKE ? OR u.email LIKE ?) ORDER BY u.id LIMIT 300`, [q, `%${q}%`, `%${q}%`]);
   res.json({ users: rows });
@@ -255,12 +167,12 @@ exports.report = asyncHandler(async (req, res) => {
   let title; let headers; let rows;
   if (type === 'orders') {
     title = `Orders report ${from} to ${to}`;
-    headers = ['Order', 'Date', 'Customer', 'Pickup slot', 'Payment', 'Status', 'Total (PKR)'];
+    headers = ['Order', 'Date', 'Customer', 'Table', 'Payment', 'Status', 'Total (PKR)'];
     const data = await db.query(
-      `SELECT o.order_number, o.queue_date, COALESCE(u.name,'(deleted user)') AS customer, ts.start_time, o.payment_method, o.status, o.total
-       FROM orders o JOIN time_slots ts ON ts.id = o.slot_id LEFT JOIN users u ON u.id = o.user_id
-       WHERE o.queue_date BETWEEN ? AND ? ORDER BY o.queue_date, ts.start_time, o.id`, [from, to]);
-    rows = data.map((r) => [r.order_number, r.queue_date, r.customer, r.start_time.slice(0, 5), r.payment_method, r.status, Math.round(r.total)]);
+      `SELECT o.order_number, o.queue_date, COALESCE(u.name,'(deleted user)') AS customer, ct.label AS table_label, o.payment_method, o.status, o.total
+       FROM orders o JOIN cafe_tables ct ON ct.id = o.table_id LEFT JOIN users u ON u.id = o.user_id
+       WHERE o.queue_date BETWEEN ? AND ? ORDER BY o.queue_date, o.id`, [from, to]);
+    rows = data.map((r) => [r.order_number, r.queue_date, r.customer, r.table_label, r.payment_method, r.status, Math.round(r.total)]);
     const sum = round2(data.filter((r) => r.status !== 'cancelled').reduce((s, r) => s + r.total, 0));
     rows.push(['', '', '', '', '', 'Total (excl. cancelled)', Math.round(sum)]);
   } else {

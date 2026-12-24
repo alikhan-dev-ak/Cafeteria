@@ -4,13 +4,13 @@ A full-stack cafeteria website: customer ordering site + admin/staff panel.
 **Stack:** HTML/CSS/vanilla JS · Node.js + Express · MySQL (mysql2, prepared statements) · JWT + bcrypt · Socket.io · AOS/CSS animations.
 
 ## Features
-**Customer:** home (animated hero, deals, featured dishes, testimonials) · menu with category tabs, search, veg/non-veg, price and rating filters · item details with reviews and quantity selector · cart & checkout (pickup slot, Cash/Card/Wallet) · live order tracking · login / register / forgot password · profile (order history, reorder, favorites, wallet, settings) · About, Contact (saved in DB), FAQ · dark/light mode.
+**Customer:** home (animated hero, deals, featured dishes, testimonials) · menu with category tabs, search, veg/non-veg, price and rating filters · item details with reviews and quantity selector · cart & checkout (table selection, Cash / Card / JazzCash / Easypaisa) · live order tracking · login / register / forgot password · profile (order history, reorder, favorites, settings) · About, Contact (saved in DB), FAQ · dark/light mode.
 
-**Admin / staff:** dashboard charts (daily sales, top sellers, peak hours, status) · kitchen order board (Pending → Preparing → Ready → Completed, live via Socket.io) · QR pickup desk (type or camera-scan a code) · menu items (add/edit/delete, image upload, out-of-stock switch) · categories · users · deals · slot capacities · messages · reviews · CSV/PDF reports.
+**Admin / staff:** dashboard charts (daily sales, top sellers, peak hours, status) · kitchen order board (Pending → Preparing → Ready → Completed, live via Socket.io) · QR check desk (type or camera-scan a code) · menu items (add/edit/delete, image upload, out-of-stock switch) · categories · users · deals · messages · reviews · CSV/PDF reports.
 Roles: `customer`, `staff` (orders, QR pickup, stock) and `admin` (everything).
 
 **Three signature features**
-1. **Smart pre-order with time slots + QR pickup** – 15-minute slots with capacity limits (checked inside a DB transaction with row locks); each order gets a unique 12-character code rendered as a QR; staff scan/enter it to hand over.
+1. **Table ordering + QR check** – customers pick one of 12 tables (Table 1–12) when ordering; each order gets a personal QR code that staff scan when serving.
 2. **Live order tracker** – queue number, ETA, progress bar, Socket.io push, browser notification + sound when the order is Ready.
 3. **Combo builder** – build-your-own-meal with live price and an automatic combo discount (3+ categories).
 
@@ -54,7 +54,7 @@ Admin panel: **http://localhost:3000/admin/**
 All prices are in Pakistani Rupees (PKR / Rs). Demo card: `4242 4242 4242 4242`, any future expiry, any CVV.
 
 ## Try the full flow
-1. Sign in as Alice → add items → choose a slot → place the order (you land on the tracker with a QR code).
+1. Sign in as Alice → add items → choose a table → place the order (you land on the tracker with a QR code).
 2. In another window sign in as staff → **Orders** → *Start preparing* → *Mark ready* – Alice's page updates instantly, plays a sound and (if allowed) shows a notification.
 3. Staff → **QR pickup** → enter the code under Alice's QR → *Confirm hand-over*.
 
@@ -66,7 +66,7 @@ middleware/            auth (JWT + roles), validate, sanitize (XSS), errors, upl
 routes/                auth, public, orders, admin
 controllers/           request handlers
 models/                menuModel, orderModel (read queries)
-services/              pricing (server-side totals), orders (lifecycle), slots, realtime
+services/              pricing (server-side totals), orders (lifecycle), realtime
 scripts/               setup-db.js, demo-data.js
 database/              schema.sql, seed.sql
 public/                customer site (HTML, css/, js/, js/pages/), admin/ panel, uploads/
@@ -80,7 +80,7 @@ public/                customer site (HTML, css/, js/, js/pages/), admin/ panel,
 - Card payments are **simulated** (no gateway; card data never leaves the browser). The password-reset link is printed to the server console (and shown on the page in development) because no mail server is bundled – plug in nodemailer in `authController.forgot` for production.
 
 ## Configuration (.env)
-Opening hours, slot length/capacity, tax rate and combo discount are all environment variables – see `.env.example`.
+Opening hours, tax rate, combo discount and the cafeteria's JazzCash / Easypaisa / bank account details are environment variables – see `.env.example`.
 For production set `NODE_ENV=production`, a 32+ character `JWT_SECRET`, `TRUST_PROXY=1` behind a proxy, and serve over HTTPS.
 
 ## Troubleshooting

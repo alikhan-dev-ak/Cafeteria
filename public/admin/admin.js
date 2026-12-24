@@ -8,8 +8,8 @@
   $('#adm-user').textContent = `${me.name} · ${me.role}`;
 
   const SECTIONS = [
-    ['dashboard', '📊', 'Dashboard', true], ['orders', '🧾', 'Orders', false], ['pickup', '🔳', 'QR pickup', false], ['menu', '🍽️', 'Menu items', true],
-    ['categories', '🗂️', 'Categories', true], ['deals', '🏷️', 'Deals', true], ['slots', '🕐', 'Time slots', true],
+    ['dashboard', '📊', 'Dashboard', true], ['orders', '🧾', 'Orders', false], ['pickup', '🔳', 'QR check', false], ['menu', '🍽️', 'Menu items', true],
+    ['categories', '🗂️', 'Categories', true], ['deals', '🏷️', 'Deals', true],
     ['users', '👥', 'Users', true], ['messages', '✉️', 'Messages', true], ['reviews', '⭐', 'Reviews', true], ['reports', '📥', 'Reports', true],
   ].filter((s) => isAdmin || !s[3]);
   // staff see the menu list too (stock toggles only)
@@ -67,7 +67,7 @@
       <div class="stat"><b>${money(s.kpi.revenue_month)}</b><span>revenue this month</span></div><div class="stat"><b>${s.kpi.active_orders}</b><span>active orders</span></div>
       <div class="stat"><b>${s.kpi.customers}</b><span>customers</span></div><div class="stat"><b>${s.kpi.unread_messages}</b><span>unread messages</span></div></div>
       <div class="charts"><div class="chart-box"><h3>Daily sales (last 14 days)</h3><canvas id="c-daily"></canvas></div><div class="chart-box"><h3>Top-selling items</h3><canvas id="c-top"></canvas></div>
-      <div class="chart-box"><h3>Peak hours (orders by pickup hour)</h3><canvas id="c-peak"></canvas></div><div class="chart-box"><h3>Orders by status</h3><canvas id="c-status"></canvas></div></div>
+      <div class="chart-box"><h3>Peak hours (orders by hour placed)</h3><canvas id="c-peak"></canvas></div><div class="chart-box"><h3>Orders by status</h3><canvas id="c-status"></canvas></div></div>
       ${!s.top.length ? '<p class="notice" style="margin-top:1rem">No orders yet – place a few orders, or run <code>npm run demo-data</code> to fill these charts with sample data.</p>' : ''}`;
     if (!window.Chart) { view.insertAdjacentHTML('afterbegin', '<div class="alert alert-error">Charts could not load (Chart.js CDN unreachable). Check your internet connection.</div>'); return; }
     const css = getComputedStyle(document.documentElement); const col = (n) => css.getPropertyValue(n).trim();
@@ -91,9 +91,10 @@
       let { orders: rows } = await api('/orders?' + p);
       if (f.status === 'active') rows = rows.filter((o) => ['pending', 'preparing', 'ready'].includes(o.status));
       list.innerHTML = rows.length ? `<div class="kitchen">${rows.map((o) => `<div class="ticket-card s-${o.status}"><div class="row spread"><span class="num">#${o.queue_number}</span>${statusBadge(o.status)}</div>
-        <div class="muted" style="font-size:.82rem">${esc(o.order_number)} · ${esc(o.customer_name || 'Guest')} · pickup ${esc(o.queue_date)} ${esc(o.slot_label)}</div>
+        <div class="muted" style="font-size:.82rem">${esc(o.order_number)} · ${esc(o.customer_name || 'Guest')} · <b>${esc(o.table_label)}</b></div>
         <ul>${o.items.map((i) => `<li>${i.quantity} × ${esc(i.name)}</li>`).join('')}</ul>${o.notes ? `<div class="notice" style="margin-bottom:.5rem">📝 ${esc(o.notes)}</div>` : ''}
-        <div class="row spread"><b>${money(o.total)}</b><span class="muted" style="font-size:.8rem">${esc(o.payment_method)} · ${esc(o.payment_status)}</span></div>
+        <div class="row spread"><b>${money(o.total)}</b><span class="muted" style="font-size:.8rem">${esc(payText(o))} · ${esc(o.payment_status)}</span></div>
+        ${o.transaction_id ? `<div class="notice" style="margin:.4rem 0;font-size:.8rem">TID: <b>${esc(o.transaction_id)}</b>${o.payer_number ? ` · from ${esc(o.payer_number)}` : ''}</div>` : ''}
         <div class="actions" style="margin-top:.6rem">${NEXT[o.status] ? `<button class="btn btn-primary btn-sm" data-st="${o.id}" data-to="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>` : ''}${['pending', 'preparing', 'ready'].includes(o.status) ? `<button class="btn btn-ghost btn-sm" data-st="${o.id}" data-to="cancelled">Cancel</button>` : ''}</div></div>`).join('')}</div>` : emptyState('🍽️', 'No orders match', 'New orders appear here instantly.');
     }
     const safeLoad = () => load().catch((e) => toast(e.message, 'error'));
@@ -128,9 +129,9 @@
       const res = $('#pk-result');
       try {
         const { order: o } = await api('/orders/pickup/' + encodeURIComponent(code));
-        res.innerHTML = `<div class="ticket-card s-${o.status}"><div class="row spread"><span class="num">#${o.queue_number}</span>${statusBadge(o.status)}</div><div class="muted">${esc(o.customer_name || 'Guest')} · pickup ${esc(o.slot_label)}</div>
-          <ul>${o.items.map((i) => `<li>${i.quantity} × ${esc(i.name)}</li>`).join('')}</ul><b>${money(o.total)}</b> <span class="muted">(${esc(o.payment_method)} – ${esc(o.payment_status)})</span>
-          <div class="actions" style="margin-top:.7rem">${o.status === 'ready' ? `<button class="btn btn-primary" id="pk-ok" data-code="${esc(o.pickup_code)}">Confirm hand-over</button>` : `<div class="alert alert-info" style="margin:0">${o.status === 'completed' ? 'Already handed over.' : o.status === 'cancelled' ? 'This order was cancelled.' : `Not ready yet (status: ${esc(o.status)}). Mark it Ready on the Orders page first.`}</div>`}</div></div>`;
+        res.innerHTML = `<div class="ticket-card s-${o.status}"><div class="row spread"><span class="num">#${o.queue_number}</span>${statusBadge(o.status)}</div><div class="muted">${esc(o.customer_name || 'Guest')} · <b>${esc(o.table_label)}</b></div>
+          <ul>${o.items.map((i) => `<li>${i.quantity} × ${esc(i.name)}</li>`).join('')}</ul><b>${money(o.total)}</b> <span class="muted">(${esc(payText(o))} – ${esc(o.payment_status)})</span>${o.transaction_id ? `<div class="muted" style="font-size:.82rem">TID: ${esc(o.transaction_id)}${o.payer_number ? ` · from ${esc(o.payer_number)}` : ''}</div>` : ''}
+          <div class="actions" style="margin-top:.7rem">${o.status === 'ready' ? `<button class="btn btn-primary" id="pk-ok" data-code="${esc(o.pickup_code)}">Confirm served</button>` : `<div class="alert alert-info" style="margin:0">${o.status === 'completed' ? 'Already handed over.' : o.status === 'cancelled' ? 'This order was cancelled.' : `Not ready yet (status: ${esc(o.status)}). Mark it Ready on the Orders page first.`}</div>`}</div></div>`;
       } catch (e) { res.innerHTML = `<div class="alert alert-error">${esc(e.message)}</div>`; }
     }
     $('#pk').onsubmit = (e) => { e.preventDefault(); const c = $('#pk-code').value.trim(); if (c) lookup(c); };
@@ -209,19 +210,10 @@
     view.onclick = (e) => { const ed = e.target.closest('[data-edit]'); const dl = e.target.closest('[data-del]'); if (ed) { const d = rows.find((x) => x.id === Number(ed.dataset.edit)); formModal({ title: 'Edit deal', fields, values: d, onSubmit: save(d.id) }); } if (dl) del('deal', `/admin/deals/${dl.dataset.del}`, deals); };
   }
 
-  /* --------------------------------------------------------------- Time slots */
-  async function slots(date = today()) {
-    loading(); const { slots: rows } = await api('/admin/slots?date=' + date);
-    view.innerHTML = `<div class="toolbar"><input type="date" id="s-date" value="${date}" min="${today()}"><button class="btn btn-outline btn-sm" id="s-bulk">Set capacity for whole day</button><span class="muted">Slots limit how many orders the kitchen takes per 15 minutes.</span></div>${tableOrEmpty(['Slot', 'Booked', 'Capacity', 'Status', ''], rows.map((s) => `<tr><td><b>${esc(s.start)} – ${esc(s.end)}</b></td><td>${s.booked}</td><td>${s.capacity}</td><td>${s.locked ? '<span class="badge">closed</span>' : s.available ? `<span class="badge green">${s.available} left</span>` : '<span class="badge red">full</span>'}</td><td><button class="btn btn-ghost btn-sm" data-cap="${s.id}" data-v="${s.capacity}" data-b="${s.booked}">Change capacity</button></td></tr>`), 'No slots for this date.')}`;
-    $('#s-date').onchange = (e) => { if (e.target.value) slots(e.target.value); };
-    $('#s-bulk').onclick = () => formModal({ title: `Capacity for ${date}`, fields: [{ name: 'capacity', label: 'Orders per slot', type: 'number', min: 1, max: 200, required: true, value: rows[0] ? rows[0].capacity : 8 }], onSubmit: async (d) => { const r = await api('/admin/slots/bulk', { method: 'PUT', body: { date, capacity: d.capacity } }); toast(`${r.updated} slots updated (slots with more bookings were kept)`, 'success'); slots(date); } });
-    view.onclick = (e) => { const b = e.target.closest('[data-cap]'); if (!b) return; formModal({ title: 'Change slot capacity', fields: [{ name: 'capacity', label: `Capacity (min ${b.dataset.b} already booked)`, type: 'number', min: 1, max: 200, required: true, value: b.dataset.v }], onSubmit: async (d) => { await api(`/admin/slots/${b.dataset.cap}`, { method: 'PUT', body: d }); toast('Capacity updated', 'success'); slots(date); } }); };
-  }
-
   /* ------------------------------------------------------------------- Users */
   async function users(q = '') {
     loading(); const { users: rows } = await api('/admin/users?q=' + encodeURIComponent(q));
-    view.innerHTML = `<div class="toolbar"><input type="search" id="u-q" class="grow" placeholder="Search name or email" value="${esc(q)}"></div>${tableOrEmpty(['User', 'Role', 'Orders', 'Wallet', 'Active', 'Actions'], rows.map((u) => `<tr><td><b>${esc(u.name)}</b><br><small class="muted">${esc(u.email)}</small></td><td>${esc(u.role)}</td><td>${u.order_count}</td><td>${money(u.wallet_balance)}</td><td>${u.is_active ? '✔' : '—'}</td><td>${u.id === me.id ? '<span class="muted">you</span>' : `<div class="actions"><button class="btn btn-ghost btn-sm" data-edit="${u.id}">Edit</button><button class="btn btn-ghost btn-sm" data-del="${u.id}">Delete</button></div>`}</td></tr>`), 'No users found.')}`;
+    view.innerHTML = `<div class="toolbar"><input type="search" id="u-q" class="grow" placeholder="Search name or email" value="${esc(q)}"></div>${tableOrEmpty(['User', 'Role', 'Orders', 'Active', 'Actions'], rows.map((u) => `<tr><td><b>${esc(u.name)}</b><br><small class="muted">${esc(u.email)}</small></td><td>${esc(u.role)}</td><td>${u.order_count}</td><td>${u.is_active ? '✔' : '—'}</td><td>${u.id === me.id ? '<span class="muted">you</span>' : `<div class="actions"><button class="btn btn-ghost btn-sm" data-edit="${u.id}">Edit</button><button class="btn btn-ghost btn-sm" data-del="${u.id}">Delete</button></div>`}</td></tr>`), 'No users found.')}`;
     $('#u-q').onchange = (e) => users(e.target.value.trim());
     view.onclick = (e) => {
       const ed = e.target.closest('[data-edit]'); const dl = e.target.closest('[data-del]');
@@ -266,7 +258,7 @@
   }
 
   /* ------------------------------------------------------------------ Router */
-  const VIEWS = { dashboard, orders, pickup, menu: menuItems, categories, deals, slots: () => slots(), users: () => users(), messages, reviews, reports };
+  const VIEWS = { dashboard, orders, pickup, menu: menuItems, categories, deals, users: () => users(), messages, reviews, reports };
   async function go(name) {
     if (!SECTIONS.find((s) => s[0] === name)) name = SECTIONS[0][0];
     if (cleanup) { cleanup(); cleanup = null; }

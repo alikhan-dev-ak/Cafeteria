@@ -1,4 +1,4 @@
-// Profile, wallet and notifications for the signed-in customer.
+// Profile and notifications for the signed-in customer.
 const bcrypt = require('bcryptjs');
 const db = require('../config/db');
 const { AppError, asyncHandler } = require('../middleware/errors');
@@ -16,13 +16,6 @@ exports.changePassword = asyncHandler(async (req, res) => {
   if (!(await bcrypt.compare(current_password, u.password_hash))) throw new AppError('Your current password is incorrect', 400, { current_password: 'Incorrect password' });
   await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(new_password, 10), req.user.id]);
   res.json({ message: 'Password changed' });
-});
-
-// Demo wallet top-up (no payment gateway is connected – replace with a real one for production).
-exports.topUp = asyncHandler(async (req, res) => {
-  await db.query('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?', [req.valid.amount, req.user.id]);
-  const u = await db.one('SELECT * FROM users WHERE id = ?', [req.user.id]);
-  res.json({ user: publicUser(u), message: `Rs ${Math.round(req.valid.amount).toLocaleString('en-PK')} added to your wallet` });
 });
 
 exports.notifications = asyncHandler(async (req, res) => {

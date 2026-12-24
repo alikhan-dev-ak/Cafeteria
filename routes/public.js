@@ -1,4 +1,4 @@
-// Menu, deals, slots, reviews, favorites, contact.
+// Menu, deals, tables, payment info, reviews, favorites, contact.
 const router = require('express').Router();
 const rateLimit = require('express-rate-limit');
 const { validate } = require('../middleware/validate');
@@ -15,7 +15,8 @@ router.get('/menu/:id', menu.detail);
 router.post('/menu/:id/reviews', authRequired, validate({ rating: { type: 'int', required: true, min: 1, max: 5, label: 'Rating' }, comment: { type: 'string', max: 500 } }), social.addReview);
 router.get('/categories', menu.categories);
 router.get('/deals', menu.deals);
-router.get('/slots', orders.slots);
+router.get('/tables', orders.tables);
+router.get('/payment-info', orders.paymentInfo);
 router.get('/reviews/featured', social.featuredReviews);
 router.get('/stats/public', social.publicStats);
 

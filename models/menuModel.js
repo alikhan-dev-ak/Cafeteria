@@ -2,38 +2,26 @@
 const db = require('../config/db');
 const { placeholders, like, str } = require('../utils/helpers');
 
-const DEAL_JOIN = `LEFT JOIN (
-  SELECT ranked_deals.*
-  FROM (
-    SELECT
-      d2.id,
-      d2.menu_item_id,
-      d2.discount_percent,
-      d2.title,
-      ROW_NUMBER() OVER (
-        PARTITION BY d2.menu_item_id
-        ORDER BY d2.discount_percent DESC, d2.id DESC
-      ) AS rn
-    FROM deals d2
-    WHERE d2.is_active = 1
-      AND CURDATE() BETWEEN d2.start_date AND d2.end_date
-  ) ranked_deals
-  WHERE ranked_deals.rn = 1
-) d ON d.menu_item_id = m.id`;
- 
+const DEAL_JOIN = `LEFT JOIN deals d ON d.id = (
+  SELECT d2.id FROM deals d2
+  WHERE d2.menu_item_id = m.id AND d2.is_active = 1 AND CURDATE() BETWEEN d2.start_date AND d2.end_date
+  ORDER BY d2.discount_percent DESC, d2.id DESC LIMIT 1)`;
+
 const ITEM_SELECT = `SELECT m.*, c.name AS category_name, c.slug AS category_slug, c.emoji AS category_emoji,
   d.discount_percent AS deal_percent, d.title AS deal_title,
   ROUND(m.price * (1 - COALESCE(d.discount_percent, 0) / 100), 0) AS final_price
   FROM menu_items m JOIN categories c ON c.id = m.category_id ${DEAL_JOIN}`;
 
 const FINAL = 'ROUND(m.price * (1 - COALESCE(d.discount_percent, 0) / 100), 0)';
+// Sort keys refer to the column aliases of the query below (no derived table, so MySQL has less to go wrong).
 const SORTS = {
-  popular: 't.sold DESC, t.rating_avg DESC',
-  rating: 't.rating_avg DESC, t.rating_count DESC',
-  price_asc: 't.final_price ASC',
-  price_desc: 't.final_price DESC',
-  newest: 't.id DESC',
+  popular: 'sold DESC, m.rating_avg DESC',
+  rating: 'm.rating_avg DESC, m.rating_count DESC',
+  price_asc: 'final_price ASC',
+  price_desc: 'final_price DESC',
+  newest: 'm.id DESC',
 };
+const SOLD = "(SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.menu_item_id = m.id AND o.status <> 'cancelled') AS sold";
 
 async function list(q = {}) {
   const where = ['c.is_active = 1'];
@@ -50,11 +38,11 @@ async function list(q = {}) {
   if (q.max !== undefined && q.max !== '' && Number.isFinite(Number(q.max))) { where.push(`${FINAL} <= ?`); params.push(Number(q.max)); }
   if (q.rating && Number(q.rating) > 0) { where.push('m.rating_avg >= ?'); params.push(Number(q.rating)); }
   if (q.featured === '1') where.push('m.is_featured = 1');
-  const order = SORTS[q.sort] || 't.category_id, t.id';
+  const order = SORTS[q.sort] || 'm.category_id, m.id';
   const limit = Math.min(Math.max(parseInt(q.limit, 10) || 200, 1), 200);
-  const sold = "(SELECT COALESCE(SUM(oi.quantity),0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.menu_item_id = m.id AND o.status <> 'cancelled') AS sold";
-  const inner = ITEM_SELECT.replace('SELECT m.*,', `SELECT m.*, ${sold},`);
-  return db.query(`SELECT t.* FROM (${inner} WHERE ${where.join(' AND ')}) t ORDER BY ${order} LIMIT ${limit}`, params);
+  const sql = ITEM_SELECT.replace('SELECT m.*,', `SELECT m.*, ${SOLD},`)
+    + ` WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${limit}`;
+  return db.query(sql, params);
 }
 
 const byId = (id) => db.one(`${ITEM_SELECT} WHERE m.id = ?`, [id]);

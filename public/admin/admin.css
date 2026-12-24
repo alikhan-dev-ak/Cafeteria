@@ -33,7 +33,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
 .scan-box{max-width:520px}.scan-box video{width:100%;border-radius:12px;background:#000;margin-top:.8rem}
 @media(max-width:900px){.adm{grid-template-columns:1fr}.adm-side{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:80;transform:translateX(-100%);transition:transform .25s}.adm-side.open{transform:none}.adm-burger{display:inline-grid}.charts{grid-template-columns:1fr}.adm-view{padding:1rem}}
 
-
 /* =====================================================================
    MOBILE / RESPONSIVE FIXES  (keep this block at the very end of the file)
    ===================================================================== */

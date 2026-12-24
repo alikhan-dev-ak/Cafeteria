@@ -10,13 +10,27 @@
 USE cafeteria_db;
 SET NAMES utf8mb4;
 
-INSERT INTO users (id, name, email, phone, password_hash, role, wallet_balance) VALUES
-(1, 'Cafe Admin',   'admin@cafeteria.com',   '0300-0000101', '$2b$10$rfXd4dhvLN0qXNi.aNOw5.lHOmpa29GvMfb/luhSiRA90P90U6SGq', 'admin', 0.00),
-(2, 'Maya Manager', 'manager@cafeteria.com', '0300-0000102', '$2b$10$rfXd4dhvLN0qXNi.aNOw5.lHOmpa29GvMfb/luhSiRA90P90U6SGq', 'admin', 0.00),
-(3, 'Sam Counter',  'staff@cafeteria.com',   '0300-0000103', '$2b$10$sm6NwC/k6ffsGNfPE5j1luy2x890nO0Tdu.Ok744qujATXOoaSIM.', 'staff', 0.00),
-(4, 'Alice Johnson','alice@example.com',     '0300-0000201', '$2b$10$JYOA/gKMNFvdeQ1aDfFn6uYBa.epsbZNOrePftdD8.yKEPXWhdvZS', 'customer', 5000.00),
-(5, 'Bob Martinez', 'bob@example.com',       '0300-0000202', '$2b$10$JYOA/gKMNFvdeQ1aDfFn6uYBa.epsbZNOrePftdD8.yKEPXWhdvZS', 'customer', 2500.00),
-(6, 'Carol Singh',  'carol@example.com',     '0300-0000203', '$2b$10$JYOA/gKMNFvdeQ1aDfFn6uYBa.epsbZNOrePftdD8.yKEPXWhdvZS', 'customer', 1000.00);
+INSERT INTO users (id, name, email, phone, password_hash, role) VALUES
+(1, 'Cafe Admin',   'admin@cafeteria.com',   '0300-0000101', '$2b$10$rfXd4dhvLN0qXNi.aNOw5.lHOmpa29GvMfb/luhSiRA90P90U6SGq', 'admin'),
+(2, 'Maya Manager', 'manager@cafeteria.com', '0300-0000102', '$2b$10$rfXd4dhvLN0qXNi.aNOw5.lHOmpa29GvMfb/luhSiRA90P90U6SGq', 'admin'),
+(3, 'Sam Counter',  'staff@cafeteria.com',   '0300-0000103', '$2b$10$sm6NwC/k6ffsGNfPE5j1luy2x890nO0Tdu.Ok744qujATXOoaSIM.', 'staff'),
+(4, 'Alice Johnson','alice@example.com',     '0300-0000201', '$2b$10$JYOA/gKMNFvdeQ1aDfFn6uYBa.epsbZNOrePftdD8.yKEPXWhdvZS', 'customer'),
+(5, 'Bob Martinez', 'bob@example.com',       '0300-0000202', '$2b$10$JYOA/gKMNFvdeQ1aDfFn6uYBa.epsbZNOrePftdD8.yKEPXWhdvZS', 'customer'),
+(6, 'Carol Singh',  'carol@example.com',     '0300-0000203', '$2b$10$JYOA/gKMNFvdeQ1aDfFn6uYBa.epsbZNOrePftdD8.yKEPXWhdvZS', 'customer');
+
+INSERT INTO cafe_tables (table_number, label) VALUES
+(1, 'Table 1'),
+(2, 'Table 2'),
+(3, 'Table 3'),
+(4, 'Table 4'),
+(5, 'Table 5'),
+(6, 'Table 6'),
+(7, 'Table 7'),
+(8, 'Table 8'),
+(9, 'Table 9'),
+(10, 'Table 10'),
+(11, 'Table 11'),
+(12, 'Table 12');
 
 INSERT INTO categories (id, name, slug, emoji, description, sort_order) VALUES
 (1, 'Breakfast', 'breakfast', '🍳', 'Served all day – start it right.', 1),
@@ -86,6 +100,6 @@ UPDATE menu_items m SET
 WHERE m.id > 0; -- key-column WHERE keeps MySQL Workbench 'safe update mode' (error 1175) happy
 
 INSERT INTO notifications (user_id, type, title, body) VALUES
-(4, 'system', 'Welcome to Kettle & Crumb', 'Pick a pickup slot, order ahead and skip the queue.'),
-(5, 'system', 'Welcome to Kettle & Crumb', 'Pick a pickup slot, order ahead and skip the queue.'),
-(6, 'system', 'Welcome to Kettle & Crumb', 'Pick a pickup slot, order ahead and skip the queue.');
+(4, 'system', 'Welcome to Kettle & Crumb', 'Choose your table, order ahead and skip the queue.'),
+(5, 'system', 'Welcome to Kettle & Crumb', 'Choose your table, order ahead and skip the queue.'),
+(6, 'system', 'Welcome to Kettle & Crumb', 'Choose your table, order ahead and skip the queue.');

@@ -10,8 +10,11 @@ const staff = [authRequired, requireRole('staff', 'admin')];
 
 router.post('/quote', optionalAuth, ctrl.quote);
 router.post('/', authRequired, placeLimit, validate({
-  slot_id: { type: 'int', required: true, min: 1, label: 'Pickup slot' },
-  payment_method: { type: 'enum', values: ['cash', 'card', 'wallet'], required: true, label: 'Payment method' },
+  table_id: { type: 'int', required: true, min: 1, label: 'Table' },
+  payment_method: { type: 'enum', values: ['cash', 'card', 'jazzcash', 'easypaisa'], required: true, label: 'Payment method' },
+  payment_channel: { type: 'enum', values: ['bank_transfer', 'easypaisa', 'jazzcash'], label: 'Payment option' },
+  payer_number: { type: 'string', max: 20, label: 'Mobile number' },
+  transaction_id: { type: 'string', max: 40, label: 'Transaction ID' },
   notes: { type: 'string', max: 255 },
 }), ctrl.create);
 router.get('/mine', authRequired, ctrl.mine);

@@ -6,7 +6,7 @@ const db = require('../config/db');
 const { sign } = require('../middleware/auth');
 const { AppError, asyncHandler } = require('../middleware/errors');
 
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, wallet_balance: u.wallet_balance });
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role });
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 exports.publicUser = publicUser;
@@ -17,7 +17,7 @@ exports.register = asyncHandler(async (req, res) => {
   const hash = await bcrypt.hash(password, 10);
   const id = await db.tx(async ({ q }) => {
     const r = await q('INSERT INTO users (name, email, phone, password_hash) VALUES (?,?,?,?)', [name, email, phone || null, hash]);
-    await q('INSERT INTO notifications (user_id, type, title, body) VALUES (?,?,?,?)', [r.insertId, 'system', 'Welcome to Kettle & Crumb', 'Pick a pickup slot, order ahead and skip the queue.']);
+    await q('INSERT INTO notifications (user_id, type, title, body) VALUES (?,?,?,?)', [r.insertId, 'system', 'Welcome to Kettle & Crumb', 'Choose your table, order ahead and skip the queue.']);
     return r.insertId;
   });
   const user = await db.one('SELECT * FROM users WHERE id = ?', [id]);

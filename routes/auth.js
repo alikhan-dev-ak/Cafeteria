@@ -19,7 +19,6 @@ router.get('/auth/me', authRequired, auth.me);
 router.use('/me', authRequired);
 router.put('/me', validate({ name, phone }), user.updateProfile);
 router.put('/me/password', limiter, validate({ current_password: { type: 'string', required: true, label: 'Current password' }, new_password: { type: 'password', required: true } }), user.changePassword);
-router.post('/me/wallet/topup', validate({ amount: { type: 'number', required: true, min: 100, max: 50000, label: 'Amount' } }), user.topUp);
 router.get('/me/notifications', user.notifications);
 router.post('/me/notifications/read', user.readNotifications);
 

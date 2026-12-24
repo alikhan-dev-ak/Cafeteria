@@ -42,9 +42,6 @@ router.post('/deals', dealSchema, a.dealSave);
 router.put('/deals/:id', dealSchema, a.dealSave);
 router.delete('/deals/:id', a.dealDelete);
 
-router.get('/slots', a.slotList);
-router.put('/slots/bulk', validate({ date: { type: 'date', required: true }, capacity: { type: 'int', required: true, min: 1, max: 200, label: 'Capacity' } }), a.slotBulk);
-router.put('/slots/:id', validate({ capacity: { type: 'int', required: true, min: 1, max: 200, label: 'Capacity' } }), a.slotUpdate);
 
 router.get('/users', a.userList);
 router.put('/users/:id', validate({ role: { type: 'enum', values: ['customer', 'staff', 'admin'], required: true }, is_active: { type: 'boolean', required: true } }), a.userUpdate);

@@ -7,7 +7,7 @@ USE cafeteria_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS notifications, contact_messages,
-  favorites, reviews, order_items, orders, time_slots, deals, menu_items, categories, users;
+  favorites, reviews, order_items, orders, cafe_tables, deals, menu_items, categories, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE users (
@@ -17,7 +17,6 @@ CREATE TABLE users (
   phone            VARCHAR(20)  NULL,
   password_hash    VARCHAR(100) NOT NULL,
   role             ENUM('customer','staff','admin') NOT NULL DEFAULT 'customer',
-  wallet_balance   DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   is_active        TINYINT(1)   NOT NULL DEFAULT 1,
   reset_token_hash CHAR(64)     NULL,
   reset_expires    DATETIME     NULL,
@@ -88,17 +87,15 @@ CREATE TABLE deals (
   CONSTRAINT fk_deals_item FOREIGN KEY (menu_item_id) REFERENCES menu_items (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE time_slots (
-  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  slot_date  DATE NOT NULL,
-  start_time TIME NOT NULL,
-  end_time   TIME NOT NULL,
-  capacity   SMALLINT UNSIGNED NOT NULL DEFAULT 8,
-  booked     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+-- The 12 dining tables a customer can pick when ordering.
+CREATE TABLE cafe_tables (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  table_number SMALLINT UNSIGNED NOT NULL,
+  label        VARCHAR(20) NOT NULL,
+  is_active    TINYINT(1) NOT NULL DEFAULT 1,
+  created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_slot (slot_date, start_time),
-  KEY idx_slot_date (slot_date)
+  UNIQUE KEY uq_table_number (table_number)
 ) ENGINE=InnoDB;
 
 CREATE TABLE orders (
@@ -107,13 +104,16 @@ CREATE TABLE orders (
   queue_date      DATE         NOT NULL,
   queue_number    INT UNSIGNED NOT NULL,
   user_id         INT UNSIGNED NULL,
-  slot_id         INT UNSIGNED NOT NULL,
+  table_id        INT UNSIGNED NOT NULL,
   status          ENUM('pending','preparing','ready','completed','cancelled') NOT NULL DEFAULT 'pending',
   subtotal        DECIMAL(10,2) NOT NULL,
   combo_discount  DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   tax             DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   total           DECIMAL(10,2) NOT NULL,
-  payment_method  ENUM('cash','card','wallet') NOT NULL DEFAULT 'cash',
+  payment_method  ENUM('cash','card','jazzcash','easypaisa') NOT NULL DEFAULT 'cash',
+  payment_channel ENUM('bank_transfer','easypaisa','jazzcash') NULL,
+  payer_number    VARCHAR(20)  NULL,
+  transaction_id  VARCHAR(40)  NULL,
   payment_status  ENUM('pending','paid','refunded') NOT NULL DEFAULT 'pending',
   pickup_code     CHAR(12)     NOT NULL,
   notes           VARCHAR(255) NULL,
@@ -127,9 +127,9 @@ CREATE TABLE orders (
   KEY idx_orders_user (user_id, created_at),
   KEY idx_orders_status (status),
   KEY idx_orders_created (created_at),
-  KEY idx_orders_slot (slot_id),
+  KEY idx_orders_table (table_id),
   CONSTRAINT fk_orders_user   FOREIGN KEY (user_id)   REFERENCES users (id)       ON DELETE SET NULL,
-  CONSTRAINT fk_orders_slot   FOREIGN KEY (slot_id)   REFERENCES time_slots (id)  ON DELETE RESTRICT
+  CONSTRAINT fk_orders_table  FOREIGN KEY (table_id)  REFERENCES cafe_tables (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 CREATE TABLE order_items (

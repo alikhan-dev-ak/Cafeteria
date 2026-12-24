@@ -9,7 +9,7 @@ const sign = (user) => jwt.sign({ id: user.id, role: user.role }, config.jwtSecr
 /** Verify a token and load the (still active) user from the database. */
 async function loadUser(token) {
   const payload = jwt.verify(token, config.jwtSecret);
-  const user = await db.one('SELECT id, name, email, phone, role, wallet_balance, is_active FROM users WHERE id = ?', [payload.id]);
+  const user = await db.one('SELECT id, name, email, phone, role, is_active FROM users WHERE id = ?', [payload.id]);
   if (!user || !user.is_active) throw new AppError('Your account is not active', 401);
   return user;
 }
