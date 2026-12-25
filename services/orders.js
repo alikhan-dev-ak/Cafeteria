@@ -42,8 +42,11 @@ function checkPayment(b) {
 }
 
 async function create(ex, user, body) {
-  const table = await ex.one('SELECT * FROM cafe_tables WHERE id = ? AND is_active = 1', [body.table_id]);
+  // Lock the table row so two customers cannot take the same table at the same moment.
+  const table = await ex.one('SELECT * FROM cafe_tables WHERE id = ? AND is_active = 1 FOR UPDATE', [body.table_id]);
   if (!table) throw new AppError('Please choose your table', 400);
+  const taken = await ex.one("SELECT id FROM orders WHERE table_id = ? AND status IN ('pending', 'preparing', 'ready') LIMIT 1", [table.id]);
+  if (taken) throw new AppError(`${table.label} is occupied right now. Please choose another table.`, 409);
   const pay = checkPayment(body);
 
   const pr = await pricing.price(ex, { items: body.items });

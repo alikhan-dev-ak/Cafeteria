@@ -30,7 +30,15 @@ INSERT INTO cafe_tables (table_number, label) VALUES
 (9, 'Table 9'),
 (10, 'Table 10'),
 (11, 'Table 11'),
-(12, 'Table 12');
+(12, 'Table 12'),
+(13, 'Table 13'),
+(14, 'Table 14'),
+(15, 'Table 15'),
+(16, 'Table 16'),
+(17, 'Table 17'),
+(18, 'Table 18'),
+(19, 'Table 19'),
+(20, 'Table 20');
 
 INSERT INTO categories (id, name, slug, emoji, description, sort_order) VALUES
 (1, 'Breakfast', 'breakfast', '🍳', 'Served all day – start it right.', 1),

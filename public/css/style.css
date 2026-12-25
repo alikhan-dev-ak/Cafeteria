@@ -215,11 +215,14 @@ input[type=range]{padding:0;accent-color:var(--primary)}
 .pay-opt{border:1.5px solid var(--line);border-radius:12px;padding:.8rem;text-align:center;cursor:pointer;background:var(--card);transition:.15s;font-size:.88rem;position:relative}
 .pay-opt input{position:absolute;opacity:0}.pay-opt:has(input:checked){border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--card))}
 .pay-opt b{display:block;font-size:1.4rem}.pay-opt small{color:var(--muted)}
-/* table picker (Table 1 – 12) */
+/* table picker (Table 1 – 20) */
 .table-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
 .table-btn{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:.7rem .4rem;text-align:center;cursor:pointer;font:600 .88rem var(--body);transition:.15s}
 .table-btn span{display:block;font-size:1.3rem;margin-bottom:.1rem}
 .table-btn:hover{border-color:var(--primary)}
+.table-btn small{display:block;font-size:.7rem;font-weight:500;color:var(--muted,#888)}
+.table-btn.busy,.table-btn:disabled{opacity:.55;cursor:not-allowed;background:var(--bg-soft,rgba(128,128,128,.12))}
+.table-btn.busy:hover{border-color:var(--line)}
 .table-btn.selected{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .step-title{display:flex;align-items:center;gap:.6rem;margin:0 0 .9rem;font-size:1.15rem}
 .step-title i{font-style:normal;background:var(--text);color:var(--bg);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;font-family:var(--body)}

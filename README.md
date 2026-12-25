@@ -10,7 +10,7 @@ A full-stack cafeteria website: customer ordering site + admin/staff panel.
 Roles: `customer`, `staff` (orders, QR pickup, stock) and `admin` (everything).
 
 **Three signature features**
-1. **Table ordering + QR check** – customers pick one of 12 tables (Table 1–12) when ordering; each order gets a personal QR code that staff scan when serving.
+1. **Table ordering + QR check** – customers pick one of 20 tables (Table 1–20) when ordering; each order gets a personal QR code that staff scan when serving.
 2. **Live order tracker** – queue number, ETA, progress bar, Socket.io push, browser notification + sound when the order is Ready.
 3. **Combo builder** – build-your-own-meal with live price and an automatic combo discount (3+ categories).
 

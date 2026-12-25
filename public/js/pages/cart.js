@@ -25,7 +25,7 @@
   }
   async function loadTables() {
     try { S.tables = (await api('/tables')).tables; } catch (e) { S.tables = []; toast(e.message, 'error'); }
-    if (!S.tables.some((t) => t.id === S.tableId)) S.tableId = null;
+    if (!S.tables.some((t) => t.id === S.tableId && !t.busy)) S.tableId = null;
     try { S.info = await api('/payment-info'); } catch (e) { S.info = {}; }
   }
 
@@ -60,10 +60,16 @@
       <div class="field"><label for="pay-tid">Transaction ID (TID)</label><input id="pay-tid" autocomplete="off" placeholder="e.g. 4829175302" maxlength="40"><div class="field-error"></div></div></div>`;
   }
 
+  function gridHtml() {
+    if (!S.tables.length) return '<p class="muted">No tables are available right now.</p>';
+    return S.tables.map((t) => `<button type="button" class="table-btn ${S.tableId === t.id ? 'selected' : ''} ${t.busy ? 'busy' : ''}" data-table="${t.id}" role="radio" aria-checked="${S.tableId === t.id}" ${t.busy ? 'disabled aria-disabled="true" title="This table is occupied right now"' : ''}><span>${t.busy ? '⛔' : '🪑'}</span>${esc(t.label)}${t.busy ? '<small>Occupied</small>' : ''}</button>`).join('');
+  }
+  function refreshGrid() { const g = $('#tables'); if (g) g.innerHTML = gridHtml(); }
+
   function checkoutHtml() {
     return `<div class="card" style="margin-top:1.5rem"><h3 class="step-title"><i>1</i> Choose your table</h3>
-      <p class="muted" style="margin:-.3rem 0 .9rem">Sit anywhere you like, then tell us which table you are at.</p>
-      <div class="table-grid" id="tables" role="radiogroup" aria-label="Table number">${S.tables.length ? S.tables.map((t) => `<button type="button" class="table-btn ${S.tableId === t.id ? 'selected' : ''}" data-table="${t.id}" role="radio" aria-checked="${S.tableId === t.id}"><span>🪑</span>${esc(t.label)}</button>`).join('') : '<p class="muted">No tables are available right now.</p>'}</div></div>
+      <p class="muted" style="margin:-.3rem 0 .9rem">Pick a free table. Occupied tables become available again once that order has been served.</p>
+      <div class="table-grid" id="tables" role="radiogroup" aria-label="Table number">${gridHtml()}</div></div>
       <div class="card" style="margin-top:1.2rem"><h3 class="step-title"><i>2</i> Payment method</h3>
         <div class="pay-options">${[['cash', '💵', 'Cash', 'Pay at the counter'], ['card', '💳', 'Card', 'Bank / Easypaisa / JazzCash'], ['jazzcash', '📱', 'JazzCash', 'Mobile account'], ['easypaisa', '📲', 'Easypaisa', 'Mobile account']].map(([v, e, t, sm]) => `<label class="pay-opt"><input type="radio" name="pay" value="${v}" ${S.pay === v ? 'checked' : ''}><b>${e}</b>${t}<br><small>${sm}</small></label>`).join('')}</div>
         ${S.pay === 'cash' ? '' : payDetailsHtml()}</div>
@@ -102,7 +108,7 @@
       const { order } = await api('/orders', { method: 'POST', body: { items: Cart.items().map((i) => ({ id: i.id, qty: i.qty, combo: !!i.combo })), table_id: S.tableId, payment_method: S.pay, payment_channel: S.pay === 'card' ? S.channel : undefined, payer_number: payer || undefined, transaction_id: tid || undefined, notes: $('#notes').value.trim() } });
       Cart.clear(); await Auth.refresh();
       location.href = `/track.html?id=${order.id}&new=1`;
-    } catch (e) { toast(e.message, 'error', 6000); S.busy = false; await refresh(); }
+    } catch (e) { toast(e.message, 'error', 6000); S.busy = false; if (e.status === 409 || /occupied/i.test(e.message)) { await loadTables(); } await refresh(); }
   }
 
   root.addEventListener('click', async (e) => {
@@ -121,4 +127,6 @@
 
   root.innerHTML = '<div class="skeleton" style="height:300px"></div>';
   await sync(); await Promise.all([loadTables(), Auth.refresh()]); await refresh();
+  // keep the table list fresh while the customer is on this page
+  setInterval(async () => { if (S.busy || document.hidden) return; try { S.tables = (await api('/tables')).tables; if (!S.tables.some((t) => t.id === S.tableId && !t.busy)) S.tableId = null; refreshGrid(); } catch (e) { /* ignore */ } }, 15000);
 })();
