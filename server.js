@@ -49,6 +49,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(sanitizeBody);
 
 app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+app.use('/api', (req, res, next) => require('./services/schema').ensure().then(() => next(), next)); // upgrade old databases once
 app.use('/api', require('./routes'));
 
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: config.env === 'production' ? '1h' : 0 }));

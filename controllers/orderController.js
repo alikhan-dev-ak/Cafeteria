@@ -11,24 +11,7 @@ const menu = require('../models/menuModel');
 // The dining tables a customer can choose from (Table 1-20).
 // A table is "busy" while it has an order that is not yet served or cancelled; it becomes free again
 // automatically when staff mark that order completed (or cancelled).
-const TABLE_COUNT = 20;
-let ensured = null;
-function ensureTables() {
-  if (!ensured) {
-    ensured = (async () => {
-      await db.query(`CREATE TABLE IF NOT EXISTS cafe_tables (
-        id INT UNSIGNED NOT NULL AUTO_INCREMENT, table_number SMALLINT UNSIGNED NOT NULL, label VARCHAR(20) NOT NULL,
-        is_active TINYINT(1) NOT NULL DEFAULT 1, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (id), UNIQUE KEY uq_table_number (table_number)) ENGINE=InnoDB`);
-      const nums = Array.from({ length: TABLE_COUNT }, (_, i) => i + 1);
-      await db.query(`INSERT IGNORE INTO cafe_tables (table_number, label) VALUES ${nums.map(() => '(?, ?)').join(', ')}`,
-        nums.flatMap((n) => [n, `Table ${n}`]));
-    })().catch((e) => { ensured = null; throw e; });
-  }
-  return ensured;
-}
 exports.tables = asyncHandler(async (req, res) => {
-  await ensureTables();
   const rows = await db.query(`SELECT ct.id, ct.table_number, ct.label,
     EXISTS (SELECT 1 FROM orders o WHERE o.table_id = ct.id AND o.status IN ('pending', 'preparing', 'ready')) AS busy
     FROM cafe_tables ct WHERE ct.is_active = 1 ORDER BY ct.table_number`);
