@@ -2,13 +2,19 @@
 const db = require('../config/db');
 const { placeholders, like, str } = require('../utils/helpers');
 
-const DEAL_JOIN = `LEFT JOIN deals d ON d.id = (
-  SELECT d2.id FROM deals d2
+// Best active deal per item. TiDB / some MySQL versions do not allow a subquery inside a JOIN ... ON,
+// so the deal is joined as a grouped derived table and the title is read with a scalar subquery.
+const DEAL_JOIN = `LEFT JOIN (
+  SELECT menu_item_id, MAX(discount_percent) AS discount_percent
+  FROM deals
+  WHERE is_active = 1 AND CURDATE() BETWEEN start_date AND end_date
+  GROUP BY menu_item_id) d ON d.menu_item_id = m.id`;
+const DEAL_TITLE = `(SELECT d2.title FROM deals d2
   WHERE d2.menu_item_id = m.id AND d2.is_active = 1 AND CURDATE() BETWEEN d2.start_date AND d2.end_date
   ORDER BY d2.discount_percent DESC, d2.id DESC LIMIT 1)`;
 
 const ITEM_SELECT = `SELECT m.*, c.name AS category_name, c.slug AS category_slug, c.emoji AS category_emoji,
-  d.discount_percent AS deal_percent, d.title AS deal_title,
+  d.discount_percent AS deal_percent, ${DEAL_TITLE} AS deal_title,
   ROUND(m.price * (1 - COALESCE(d.discount_percent, 0) / 100), 0) AS final_price
   FROM menu_items m JOIN categories c ON c.id = m.category_id ${DEAL_JOIN}`;
 
