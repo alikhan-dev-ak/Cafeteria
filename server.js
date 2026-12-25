@@ -13,7 +13,9 @@ const { notFound, errorHandler } = require('./middleware/errors');
 
 const app = express();
 const server = http.createServer(app);
-realtime.init(server);
+// On Vercel (serverless) there is no long-running server, so live sockets are skipped and pages poll instead.
+const SERVERLESS = !!process.env.VERCEL;
+if (!SERVERLESS) realtime.init(server);
 
 if (config.trustProxy) app.set('trust proxy', 1);
 app.disable('x-powered-by');
@@ -61,4 +63,5 @@ async function start() {
   }
   server.listen(config.port, () => console.log(`\n☕ Kettle & Crumb running at http://localhost:${config.port}\n   Admin panel:  http://localhost:${config.port}/admin/\n`));
 }
-start();
+if (SERVERLESS) module.exports = app; // Vercel calls the Express app directly
+else start();

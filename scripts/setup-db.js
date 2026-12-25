@@ -9,7 +9,7 @@ const { db } = require('../config/config');
 const DEMO = { 'Admin@123': ['admin@cafeteria.com', 'manager@cafeteria.com'], 'Staff@123': ['staff@cafeteria.com'], 'Customer@123': ['alice@example.com', 'bob@example.com', 'carol@example.com'] };
 
 (async () => {
-  const conn = await mysql.createConnection({ host: db.host, port: db.port, user: db.user, password: db.password, multipleStatements: true, charset: 'utf8mb4' });
+  const conn = await mysql.createConnection({ host: db.host, port: db.port, user: db.user, password: db.password, ssl: db.ssl, multipleStatements: true, charset: 'utf8mb4' });
   try {
     for (const file of ['schema.sql', 'seed.sql']) {
       const sql = fs.readFileSync(path.join(__dirname, '..', 'database', file), 'utf8').replace(/cafeteria_db/g, db.database);

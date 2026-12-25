@@ -16,6 +16,10 @@ const config = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'cafeteria_db',
+    // max simultaneous connections (free cloud databases often allow only 5 -> set DB_POOL=4)
+    pool: num(process.env.DB_POOL, 10),
+    // Cloud databases such as TiDB Cloud require an encrypted connection: set DB_SSL=true
+    ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
   },
   cafe: {
     openHour: num(process.env.OPEN_HOUR, 8),

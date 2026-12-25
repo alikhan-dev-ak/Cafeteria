@@ -113,7 +113,7 @@
     const rt = () => { if (current === 'orders') safeLoad(); };
     Realtime.on('order:new', (d) => { if (current === 'orders') { toast(`New order #${d.queue_number}`, 'info'); chime(); rt(); } });
     Realtime.on('order:updated', rt);
-    const poll = setInterval(rt, 30000); cleanup = () => clearInterval(poll);
+    const poll = setInterval(rt, window.io ? 30000 : 8000); cleanup = () => clearInterval(poll);
     await load();
   }
 

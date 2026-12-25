@@ -2,10 +2,11 @@
 const mysql = require('mysql2/promise');
 const { db } = require('./config');
 
+const { pool: poolSize, ...dbOpts } = db;
 const pool = mysql.createPool({
-  ...db,
+  ...dbOpts,
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: poolSize,
   decimalNumbers: true, // DECIMAL columns come back as JS numbers
   charset: 'utf8mb4',
   dateStrings: ['DATE'], // DATE columns stay 'YYYY-MM-DD' strings (no timezone shifting)

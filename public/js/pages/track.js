@@ -38,7 +38,7 @@
 
   async function load() { try { order = await pickOrder(); } catch (e) { root.innerHTML = emptyState('⚠️', 'Could not load your order', e.message, '<button class="btn btn-primary" id="retry">Try again</button>'); $('#retry').onclick = () => location.reload(); return; } render(); schedule(); }
   // Sockets push changes instantly; this slow poll is only a safety net.
-  function schedule() { clearTimeout(timer); if (order && ['pending', 'preparing', 'ready'].includes(order.status)) timer = setTimeout(load, 30000); }
+  function schedule() { clearTimeout(timer); if (order && ['pending', 'preparing', 'ready'].includes(order.status)) timer = setTimeout(load, window.io ? 30000 : 8000); }
   Realtime.on('order:update', (d) => { if (order && d.id === order.id) load(); });
   root.innerHTML = '<div class="skeleton" style="height:320px"></div>';
   if (Auth.token()) load();
